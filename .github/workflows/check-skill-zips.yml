@@ -1,0 +1,80 @@
+name: Check skill ZIPs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-skill-zips:
+    name: Each ZIP matches its skill folder
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare each ZIP with its folder
+        # -I keeps Python from importing files that a pull request adds.
+        shell: python3 -I {0}
+        run: |
+          import io, os, re, subprocess, sys, zipfile
+
+          # A pull request can choose file names, so never print one. Skill folder names are printed after they are checked.
+
+          def git(*args):
+              return subprocess.run(["git", *args], check=True, stdout=subprocess.PIPE).stdout
+
+          # Path -> (mode, blob id) of every tracked file. Reading blobs, not the disk, leaves out untracked files.
+          tracked = {}
+          for line in git("ls-files", "-s", "-z").split(b"\0")[:-1]:
+              info, path = line.split(b"\t", 1)
+              tracked[os.fsdecode(path)] = info.decode().split()[:2]
+
+          def blob(path):
+              return git("cat-file", "blob", tracked[path][1])
+
+          def zip_matches(folder):
+              files = {path for path in tracked if path.startswith(f"{folder}/")}
+              folders = {path[: i + 1] for path in files for i, char in enumerate(path) if char == "/"}
+              # Read the ZIP in memory, never extract it.
+              with zipfile.ZipFile(io.BytesIO(blob(f"{folder}.zip"))) as archive:
+                  names = [entry.orig_filename for entry in archive.infolist()]
+                  if len(names) != len(set(names)) or not files <= set(names) <= files | folders:
+                      return False
+                  for entry in archive.infolist():
+                      source = blob(entry.orig_filename) if entry.orig_filename in files else b""
+                      # The size limit stops a small ZIP from unpacking to a huge file.
+                      if archive.open(entry).read(len(source) + 1) != source:
+                          return False
+              return True
+
+          skills = sorted(path.split("/")[0] for path in tracked if path.count("/") == 1 and path.endswith("/SKILL.md"))
+          if not skills:
+              sys.exit("::error::No skill folder with a SKILL.md was found.")
+          if not all(re.fullmatch("[A-Za-z0-9][A-Za-z0-9-]*", folder) for folder in skills):
+              sys.exit("::error::A skill folder has a name that this check does not accept. Use only the letters A to Z, "
+                       "numbers and hyphens, and start with a letter or number.")
+          # Writing to a link would change the file that it points to, so stop before suggesting a command.
+          if any("/" not in path and path.lower().endswith(".zip") and not mode.startswith("100")
+                 for path, (mode, _) in tracked.items()):
+              sys.exit("::error::A ZIP in the main folder is a link, not a real file. Delete the link and add a real ZIP file.")
+
+          failed = False
+          for folder in skills:
+              try:
+                  ok = zip_matches(folder)
+              except Exception:  # A missing or damaged ZIP can raise many error types; the fix is the same for all.
+                  ok = False
+              if ok:
+                  print(f"OK: {folder}.zip matches the {folder} folder.")
+              else:
+                  failed = True
+                  print(f"::error::{folder}.zip is missing or does not match the {folder} folder. To fix it, commit your "
+                        f"changes to the folder, run git archive --format=zip -o {folder}.zip HEAD {folder} "
+                        f"and commit the new ZIP.")
+          sys.exit(failed)
