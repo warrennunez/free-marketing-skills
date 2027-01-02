@@ -4,11 +4,16 @@ Free skills for your AI assistant, made by [Warren Nuñez](https://warrennunez.w
 
 | Skill | What it does for you |
 | --- | --- |
-| [Client-ready bio](client-ready-bio/SKILL.md) | Rewrites your name line, bio and link for Instagram, Facebook, Threads, TikTok, LinkedIn, YouTube, X and Pinterest, so clients know what you do and what to do next |
+| [Client-ready bio](client-ready-bio/SKILL.md) | Rewrites your bio for Instagram, Facebook, Threads, TikTok, LinkedIn, YouTube, X and Pinterest, so clients know what you do and what to do next. Your name and links stay the same unless you approve a change. |
 
 ## Client-ready bio
 
-It asks six short questions. Then it shows your old and new profile side by side, already sized for each account. You choose what to use.
+It asks six short questions, and asks again only if something important is missing. Then it shows your old and new profile side by side, already sized for each account. You choose what to use.
+
+A made-up Facebook Page for a baker:
+
+- **Before:** "Making your special moments sweeter. DM us!"
+- **After:** "Getting married? Custom wedding cakes, pickup only in Lahug, Cebu City. DM date and guest count."
 
 ### The quickest way: copy and paste
 
@@ -30,13 +35,13 @@ Look for **Plugins > Skills > Add > Upload from your computer**, and choose the 
 
 ### Can it change my accounts for me?
 
-Only if your assistant can use your browser, and many can't. If yours can, you sign in yourself, and it asks you before it saves each account. If it can't, it gives you text to copy and the steps for each app, about a minute per account.
+Only if your assistant can use your browser, and many can't. You choose this for each account, and you sign in yourself. It copies your old name, bio and links into the chat first. A new name or a link change needs its own yes. Before it saves, it shows you the final changes and asks one last time for each account. If you don't use the browser, it gives you text to copy and the steps for each app.
 
 ### Stay safe
 
 - Never give your password or a security code to an AI assistant. This skill never asks for one.
 - Check every fact before you save it. Your bio should only say what's true.
-- Keep a copy of your old bio.
+- Keep a copy of your old name, bio and links.
 
 ## Use it and share it
 
